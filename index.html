@@ -1,0 +1,2118 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plataforma de Estudo - Projeto Multidisciplinar</title>
+    
+    <!-- Carregamento otimizado de bibliotecas -->
+    <script src="https://cdn.tailwindcss.com" defer></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* Estilos CSS otimizados */
+        :root {
+            --primary-color: #3b82f6;
+            --secondary-color: #8b5cf6;
+            --accent-color: #ec4899;
+            --warning-color: #f59e0b;
+            --success-color: #10b981;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+        
+        /* Estilos da linha do tempo */
+        .timeline-line {
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color), var(--accent-color), var(--warning-color));
+        }
+        
+        .step-connector {
+            background: linear-gradient(to right, var(--primary-color), var(--secondary-color), var(--accent-color), var(--warning-color));
+        }
+        
+        /* Animações */
+        .content-section {
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .question-card {
+            transition: all 0.3s ease;
+        }
+        
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        /* Estilos do modal */
+        .content-modal {
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .content-modal::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        .content-modal::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 4px;
+        }
+        
+        .content-modal::-webkit-scrollbar-thumb {
+            background: #888;
+            border-radius: 4px;
+        }
+        
+        .content-modal::-webkit-scrollbar-thumb:hover {
+            background: #555;
+        }
+        
+        /* Estilos de código */
+        .code-block {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            font-family: 'Courier New', Courier, monospace;
+            overflow-x: auto;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+        
+        .content-text {
+            line-height: 1.8;
+            text-align: justify;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title {
+            color: #1e40af;
+            border-bottom: 2px solid var(--primary-color);
+            padding-bottom: 0.5rem;
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        /* Estilos responsivos */
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 0.5rem;
+            }
+            
+            .code-block {
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* Feedback visual */
+        .feedback {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-weight: 500;
+            z-index: 1000;
+            opacity: 0;
+            transform: translateY(-20px);
+            transition: all 0.3s ease;
+            max-width: 300px;
+        }
+        
+        .feedback.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .feedback.success {
+            background-color: var(--success-color);
+        }
+        
+        .feedback.error {
+            background-color: #ef4444;
+        }
+        
+        .feedback.info {
+            background-color: var(--primary-color);
+        }
+        
+        .feedback.warning {
+            background-color: var(--warning-color);
+        }
+        
+        /* Cards de conteúdo */
+        .concept-card {
+            background: white;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            border-left: 4px solid var(--primary-color);
+            transition: transform 0.2s ease;
+        }
+        
+        .concept-card:hover {
+            transform: translateY(-3px);
+        }
+        
+        .concept-card h4 {
+            color: var(--primary-color);
+            margin-bottom: 0.75rem;
+            font-size: 1.125rem;
+        }
+        
+        /* Estilo para lista de características */
+        .feature-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin: 1.5rem 0;
+        }
+        
+        .feature-item {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 0.5rem;
+            border-left: 3px solid var(--secondary-color);
+        }
+        
+        .feature-item h5 {
+            color: var(--secondary-color);
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- Feedback visual -->
+    <div id="feedback" class="feedback" role="alert" aria-live="polite"></div>
+    
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-lg">
+        <div class="container py-6 flex flex-col md:flex-row justify-between items-center">
+            <div class="mb-4 md:mb-0">
+                <h1 class="text-2xl md:text-3xl font-bold">Plataforma de Estudo - Projeto Multidisciplinar</h1>
+                <p class="text-blue-100 mt-1">Revisão para Avaliação de Projeto Multidisciplinar</p>
+            </div>
+            <a href="https://drive.google.com/file/d/1c3NvkIMwPFjtn_IxM_cebE-J4MjRisyl/view?usp=sharing" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="bg-white text-blue-600 hover:bg-blue-50 px-4 py-2 rounded-lg flex items-center transition">
+                <i class="fas fa-file-pdf mr-2" aria-hidden="true"></i> Apostila Completa
+            </a>
+        </div>
+    </header>
+    
+    <main class="container py-8">
+        <!-- Introdução -->
+        <section id="intro" class="mb-12 bg-white rounded-xl shadow-md p-6 content-section">
+            <div class="text-center mb-8">
+                <h2 class="text-3xl font-bold text-gray-800 mb-4">Revisão de Projeto Multidisciplinar</h2>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    Esta plataforma foi desenvolvida para você revisar os principais conceitos de Projeto Multidisciplinar (PMD), 
+                    seguindo uma estrutura em 4 etapas. Cada etapa contém conteúdo teórico detalhado e uma atividade prática 
+                    para fixação do conhecimento.
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+                <div class="text-center p-4 bg-blue-50 rounded-lg">
+                    <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-lightbulb text-white text-2xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="font-semibold text-blue-700">Fundamentos</h3>
+                    <p class="text-sm text-gray-600 mt-1">Conceitos básicos e ciclo de vida</p>
+                </div>
+                
+                <div class="text-center p-4 bg-purple-50 rounded-lg">
+                    <div class="w-16 h-16 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-brain text-white text-2xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="font-semibold text-purple-700">Metodologias</h3>
+                    <p class="text-sm text-gray-600 mt-1">Design Thinking e Scrum</p>
+                </div>
+                
+                <div class="text-center p-4 bg-pink-50 rounded-lg">
+                    <div class="w-16 h-16 bg-pink-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-bullseye text-white text-2xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="font-semibold text-pink-700">Escopo</h3>
+                    <p class="text-sm text-gray-600 mt-1">Objetivos e stakeholders</p>
+                </div>
+                
+                <div class="text-center p-4 bg-yellow-50 rounded-lg">
+                    <div class="w-16 h-16 bg-yellow-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <i class="fas fa-tasks text-white text-2xl" aria-hidden="true"></i>
+                    </div>
+                    <h3 class="font-semibold text-yellow-700">Planejamento</h3>
+                    <p class="text-sm text-gray-600 mt-1">Requisitos e cronograma</p>
+                </div>
+            </div>
+            
+            <div class="flex justify-center mt-8">
+                <button onclick="startStudy()" class="bg-gradient-to-r from-blue-500 to-purple-600 text-white px-8 py-3 rounded-full text-lg font-semibold hover:from-blue-600 hover:to-purple-700 transition transform hover:scale-105 shadow-lg">
+                    <i class="fas fa-play mr-2" aria-hidden="true"></i> Iniciar Revisão
+                </button>
+            </div>
+        </section>
+        
+        <!-- Linha do Tempo Vertical -->
+        <section id="timeline" class="hidden" aria-label="Etapas do estudo">
+            <div class="relative">
+                <!-- Linha vertical -->
+                <div class="absolute left-8 top-0 h-full w-2 timeline-line rounded-full" aria-hidden="true"></div>
+                
+                <!-- Etapas -->
+                <div class="space-y-12">
+                    <!-- Etapa 1 -->
+                    <div class="relative flex items-start">
+                        <div class="absolute left-8 w-6 h-6 bg-blue-500 rounded-full border-4 border-white z-10 transform -translate-x-1/2" aria-hidden="true"></div>
+                        <div class="ml-16 bg-white rounded-xl shadow-md p-6 w-full">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-bold text-blue-600">Etapa 1: Fundamentos de Projetos</h3>
+                                <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium">50 min</span>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <button onclick="toggleContent(1)" aria-expanded="false" aria-controls="content-1" class="text-blue-500 hover:text-blue-700 font-medium flex items-center">
+                                    <i class="fas fa-book-open mr-2" aria-hidden="true"></i> Ver Conteúdo
+                                </button>
+                                
+                                <div id="content-1" class="hidden mt-4 p-4 bg-blue-50 rounded-lg">
+                                    <h3 class="section-title">Conceitos e Definições de Projetos</h3>
+                                    <div class="concept-card">
+                                        <h4>Definição de Projeto (PMBOK)</h4>
+                                        <p class="content-text">
+                                            De acordo com o Project Management Body of Knowledge (PMBOK), um projeto é um esforço temporário 
+                                            empreendido para criar um produto, serviço ou resultado exclusivo. Isso significa que todo projeto 
+                                            tem um início e um fim definidos, e seu objetivo é entregar algo que não existia antes ou que é 
+                                            uma melhoria significativa de algo existente. A temporariedade não se refere à duração do projeto, 
+                                            que pode ser longa, mas sim à sua natureza finita. A unicidade do resultado é o que diferencia 
+                                            um projeto de uma operação contínua, onde o foco é a produção em massa ou a repetição de tarefas 
+                                            padronizadas.
+                                        </p>
+                                        <p class="content-text">
+                                            Projetos são iniciados em todos os níveis de uma organização e podem envolver uma única pessoa 
+                                            ou milhares de pessoas. Eles podem durar de poucas semanas a vários anos. Exemplos incluem o 
+                                            desenvolvimento de um novo produto, a construção de um edifício, a implementação de um novo 
+                                            sistema de informação, a realização de uma campanha de marketing ou a organização de um evento. 
+                                            O que todos têm em comum é o objetivo de entregar algo específico dentro de certas restrições 
+                                            de tempo, custo e qualidade.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Características de Projetos</h3>
+                                    <div class="feature-list">
+                                        <div class="feature-item">
+                                            <h5>Temporariedade</h5>
+                                            <p>Possuem um início e um fim definidos. Não são atividades contínuas. O fim é alcançado quando os objetivos são atingidos ou quando o projeto é encerrado por não ser mais viável.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Unicidade</h5>
+                                            <p>Cada projeto resulta em um produto, serviço ou resultado exclusivo. Mesmo projetos similares têm elementos que os tornam únicos.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Objetivos Claros</h5>
+                                            <p>Devem ter metas e objetivos bem definidos e mensuráveis. Os objetivos servem como guia para todas as decisões e ações do projeto.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Recursos Variados</h5>
+                                            <p>Envolvem a alocação e gestão de diversos recursos: humanos, materiais, financeiros e tecnológicos. A gestão eficaz desses recursos é crucial.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Elaboração Progressiva</h5>
+                                            <p>O planejamento é desenvolvido em etapas, com detalhes sendo refinados conforme o projeto avança e mais informações se tornam disponíveis.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Incerteza e Risco</h5>
+                                            <p>Todo projeto opera em um ambiente de incerteza. A identificação, análise e gestão de riscos são atividades contínuas e essenciais.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Pilares de Trabalho em Projetos Multidisciplinares</h3>
+                                    <div class="concept-card">
+                                        <h4>Integração de Conhecimentos</h4>
+                                        <p class="content-text">
+                                            Projetos multidisciplinares exigem a colaboração de profissionais de diferentes áreas do conhecimento. 
+                                            A integração desses saberes é fundamental para o sucesso do empreendimento. Cada disciplina 
+                                            contribui com sua perspectiva única, enriquecendo a análise e a solução de problemas. 
+                                            A diversidade de pensamento permite abordar questões complexas sob múltiplos ângulos, 
+                                            resultando em soluções mais completas e inovadoras.
+                                        </p>
+                                    </div>
+                                    <div class="feature-list">
+                                        <div class="feature-item">
+                                            <h5>Competências Técnicas</h5>
+                                            <p>Conhecimento e habilidades específicas de cada área envolvida. A valorização dessas competências é crucial para a qualidade do resultado.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Inovação</h5>
+                                            <p>Busca por soluções criativas e originais para os desafios. A diversidade de perspectivas é um catalisador para a inovação.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Sustentabilidade</h5>
+                                            <p>Consideração dos impactos ambientais, sociais e econômicos. Projetos sustentáveis geram valor sem comprometer as futuras gerações.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Aprendizagem Colaborativa</h5>
+                                            <p>Troca de conhecimentos e experiências entre os membros. Todos aprendem uns com os outros, criando um ambiente de crescimento contínuo.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Feedback Contínuo</h5>
+                                            <p>Avaliação constante do progresso e ajustes necessários. O feedback permite identificar desvios e oportunidades de melhoria.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Integração Multidisciplinar</h5>
+                                            <p>Coordenação eficaz entre diferentes disciplinas. A comunicação clara e frequente é essencial para garantir que todas as partes trabalhem em harmonia.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Ciclo de Vida de um Projeto</h3>
+                                    <div class="concept-card">
+                                        <h4>Fases do Ciclo de Vida</h4>
+                                        <p class="content-text">
+                                            O ciclo de vida de um projeto é a sequência de fases pelas quais ele passa, desde sua concepção 
+                                            até seu encerramento. Embora existam diferentes modelos, o PMBOK define cinco fases principais: 
+                                            iniciação, planejamento, execução, monitoramento e controle, e encerramento. Cada fase tem 
+                                            objetivos específicos e deliverables que devem ser completados antes de passar para a próxima.
+                                        </p>
+                                        <p class="content-text">
+                                            É importante notar que as fases podem se sobrepar e que o ciclo de vida pode ser iterativo, 
+                                            especialmente em metodologias ágeis. A natureza do projeto determinará a estrutura mais 
+                                            adequada do ciclo de vida. Projetos preditivos tendem a ter fases mais distintas e sequenciais, 
+                                            enquanto projetos adaptativos podem ter ciclos mais curtos e iterativos.
+                                        </p>
+                                    </div>
+                                    <div class="feature-list">
+                                        <div class="feature-item">
+                                            <h5>Iniciação</h5>
+                                            <p>Formalização da ideia, definição do escopo inicial e viabilidade. Nesta fase, o projeto é autorizado formalmente através do Termo de Abertura.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Planejamento</h5>
+                                            <p>Elaboração detalhada do plano de gerenciamento do projeto. Inclui definição de escopo, cronograma, orçamento, riscos e recursos.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Execução</h5>
+                                            <p>Implementação das tarefas definidas no plano. É a fase onde o trabalho físico e intelectual é realizado para produzir as entregas.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Monitoramento e Controle</h5>
+                                            <p>Acompanhamento do progresso e ações corretivas. Ocorre em paralelo com a execução e garante que o projeto permaneça no caminho certo.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Encerramento</h5>
+                                            <p>Finalização formal do projeto e documentação. Inclui a aceitação formal das entregas, liberação de recursos e documentação de lições aprendidas.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Processo Criativo em Projetos</h3>
+                                    <div class="concept-card">
+                                        <h4>Criatividade como Ferramenta de Inovação</h4>
+                                        <p class="content-text">
+                                            A criatividade não é um dom exclusivo de artistas ou designers; é uma habilidade essencial 
+                                            em qualquer projeto multidisciplinar. Em um mundo cada vez mais complexo e competitivo, 
+                                            a capacidade de pensar de forma criativa e inovadora torna-se um diferencial estratégico. 
+                                            O processo criativo envolve a geração de novas ideias, a conexão de conceitos aparentemente 
+                                            desconexos e a resolução de problemas de maneiras não convencionais.
+                                        </p>
+                                        <p class="content-text">
+                                            Em projetos multidisciplinares, a diversidade de backgrounds e experiências dos membros 
+                                            da equipe cria um ambiente fértil para a criatividade. Quando engenheiros, designers, 
+                                            marketeiros e especialistas de outras áreas colaboram, a fusão de suas perspectivas 
+                                            pode levar a insights e soluções que seriam impossíveis de alcançar isoladamente. 
+                                            O desafio está em criar um ambiente que valorize e estimule essa diversidade de pensamento.
+                                        </p>
+                                    </div>
+                                    <div class="feature-list">
+                                        <div class="feature-item">
+                                            <h5>Geração de Ideias</h5>
+                                            <p>Produção do maior número possível de ideias, sem julgamento. Fase de divergência onde a quantidade é mais importante que a qualidade inicialmente.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Brainstorming</h5>
+                                            <p>Técnica de grupo para gerar ideias em curto período. Regras básicas: sem críticas, encorajar ideias malucas, construir sobre as ideias dos outros.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Categorização</h5>
+                                            <p>Agrupamento e organização das ideias geradas. Fase de convergência onde as ideias são refinadas e selecionadas para desenvolvimento.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Prototipagem</h5>
+                                            <p>Criação de modelos simplificados para testar ideias. Permite validar conceitos antes de investir recursos significativos em desenvolvimento completo.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Iteração</h5>
+                                            <p>Processo cíclico de refinamento. As ideias são testadas, avaliadas e melhoradas continuamente até atingir o resultado desejado.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Ambiente Criativo</h5>
+                                            <p>Contexto físico e psicológico que favorece a criatividade. Inclui elementos como liberdade para experimentar, tolerância ao erro e diversidade.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="startActivity(1)" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition">
+                                <i class="fas fa-tasks mr-2" aria-hidden="true"></i> Iniciar Atividade
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Etapa 2 -->
+                    <div class="relative flex items-start">
+                        <div class="absolute left-8 w-6 h-6 bg-purple-500 rounded-full border-4 border-white z-10 transform -translate-x-1/2" aria-hidden="true"></div>
+                        <div class="ml-16 bg-white rounded-xl shadow-md p-6 w-full">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-bold text-purple-600">Etapa 2: Metodologias Ágeis e Design Thinking</h3>
+                                <span class="bg-purple-100 text-purple-800 px-3 py-1 rounded-full text-sm font-medium">50 min</span>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <button onclick="toggleContent(2)" aria-expanded="false" aria-controls="content-2" class="text-purple-500 hover:text-purple-700 font-medium flex items-center">
+                                    <i class="fas fa-book-open mr-2" aria-hidden="true"></i> Ver Conteúdo
+                                </button>
+                                
+                                <div id="content-2" class="hidden mt-4 p-4 bg-purple-50 rounded-lg">
+                                    <h3 class="section-title">Design Thinking</h3>
+                                    <div class="concept-card">
+                                        <h4>O que é Design Thinking?</h4>
+                                        <p class="content-text">
+                                            Design Thinking é uma abordagem para a resolução de problemas complexos que coloca as pessoas 
+                                            no centro do processo. Mais do que uma metodologia, é um modelo mental que busca gerar soluções 
+                                            inovadoras a partir da compreensão profunda das necessidades e desejos dos usuários. 
+                                            Desenvolvido originalmente no campo do design, essa abordagem tem sido adotada por diversas 
+                                            áreas, incluindo negócios, educação, saúde e tecnologia, devido à sua eficácia na solução 
+                                            de problemas complexos e mal definidos.
+                                        </p>
+                                        <p class="content-text">
+                                            O Design Thinking se baseia em alguns princípios fundamentais: empatia profunda com os usuários, 
+                                            colaboração multidisciplinar, experimentação constante e tolerância ao fracasso como parte 
+                                            do processo de aprendizagem. Ao contrário de abordagens tradicionais que focam em soluções 
+                                            técnicas ou baseadas em suposições, o Design Thinking começa com as pessoas e suas necessidades 
+                                            reais, garantindo que as soluções desenvolvidas sejam relevantes e desejáveis.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Fases do Design Thinking</h3>
+                                    <div class="concept-card">
+                                        <h4>Processo Iterativo e Não Linear</h4>
+                                        <p class="content-text">
+                                            O processo de Design Thinking é frequentemente descrito em cinco fases: Empatia, Definição, 
+                                            Ideação, Prototipagem e Teste. É importante destacar que essas fases não são necessariamente 
+                                            sequenciais ou lineares. Na prática, o processo é altamente iterativo, com as equipes 
+                                            frequentemente voltando a fases anteriores conforme novas informações são descobertas ou 
+                                            novas ideias surgem. Essa flexibilidade é uma das características mais valiosas do Design 
+                                            Thinking, permitindo que as equipes adaptem sua abordagem conforme aprendem mais sobre 
+                                            o problema e os usuários.
+                                        </p>
+                                        <p class="content-text">
+                                            Cada fase do processo tem objetivos específicos e utiliza diferentes técnicas e ferramentas. 
+                                            A empatia envolve pesquisa qualitativa para entender profundamente os usuários. A definição 
+                                            transforma as descobertas da empatia em um problema claro e acionável. A ideação gera um 
+                                            grande número de soluções potenciais. A prototipagem cria representações tangíveis dessas 
+                                            soluções, e o teste valida essas protótipas com usuários reais. Esse ciclo garante que as 
+                                            soluções finais sejam centradas no usuário e atendam às suas necessidades reais.
+                                        </p>
+                                    </div>
+                                    <div class="feature-list">
+                                        <div class="feature-item">
+                                            <h5>Empatia</h5>
+                                            <p>Compreender profundamente as necessidades dos usuários. Envolve observação, entrevistas e imersão no contexto do usuário para capturar suas perspectivas.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Definição</h5>
+                                            <p>Definir claramente o problema a ser resolvido. Transforma as descobertas da empatia em um statement de problema claro e acionável.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Ideação</h5>
+                                            <p>Gerar o maior número possível de soluções. Fase de divergência onde a criatividade é incentivada através de técnicas como brainstorming.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Prototipagem</h5>
+                                            <p>Criar protótipos das soluções propostas. Pode variar desde esboços em papel até modelos interativos digitais, permitindo testar ideias rapidamente.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Teste</h5>
+                                            <p>Testar os protótipos com os usuários. Obter feedback real para refinar as soluções e garantir que atendam às necessidades identificadas.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Mapa de Empatia</h3>
+                                    <div class="concept-card">
+                                        <h4>Ferramenta para Compreensão do Usuário</h4>
+                                        <p class="content-text">
+                                            O Mapa de Empatia é uma ferramenta visual poderosa que ajuda as equipes a desenvolverem 
+                                            uma compreensão profunda dos usuários. Criado por Dave Gray e originalmente parte do 
+                                            Gamestorming, o mapa organiza as observações sobre os usuários em seis quadrantes principais: 
+                                            o que eles veem, o que ouvem, o que pensam e sentem, o que dizem e fazem, suas dores e seus 
+                                            ganhos. Essa estrutura ajuda a sintetizar informações qualitativas e a identificar padrões 
+                                            e insights que podem não ser óbvios à primeira vista.
+                                        </p>
+                                        <p class="content-text">
+                                            O processo de criação de um Mapa de Empatia geralmente começa com a coleta de dados através 
+                                            de pesquisas com usuários, como entrevistas, observações e grupos focais. Esses dados são 
+                                            então organizados nos quadrantes apropriados do mapa. A seção "O que eles veem" inclui o 
+                                            ambiente físico do usuário, as pessoas ao seu redor e as mídias que consomem. "O que eles 
+                                            ouvem" captura as influências externas, como opiniões de amigos, familiares e colegas. "O que 
+                                            eles pensam e sentem" explora o mundo interno do usuário, incluindo suas preocupações, 
+                                            aspirações e emoções. "O que eles dizem e fazem" registra as ações e declarações observáveis 
+                                            do usuário. As "dores" representam seus desafios, medos e frustrações, enquanto os "ganhos" 
+                                            são seus desejos, necessidades e objetivos.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Matriz CSD (Certezas, Suposições e Dúvidas)</h3>
+                                    <div class="concept-card">
+                                        <h4>Estruturação de Informações</h4>
+                                        <p class="content-text">
+                                            A Matriz CSD é uma ferramenta de análise que ajuda as equipes a organizar suas informações 
+                                            sobre um problema ou projeto em três categorias distintas: Certezas, Suposições e Dúvidas. 
+                                            Essa estrutura é particularmente útil nas fases iniciais de um projeto, quando a equipe está 
+                                            lidando com informações incompletas e precisa tomar decisões baseadas no conhecimento disponível.
+                                        </p>
+                                        <p class="content-text">
+                                            As Certezas (C) representam fatos e informações que foram comprovados ou validados através 
+                                            de pesquisas, dados ou evidências concretas. São elementos sobre os quais a equipe tem 
+                                            alto grau de confiança. As Suposições (S) são hipóteses que a equipe acredita serem verdadeiras, 
+                                            mas que ainda não foram totalmente validadas. Essas suposições precisam ser testadas e 
+                                            confirmadas ao longo do projeto. As Dúvidas (D) são perguntas ou áreas de incerteza que 
+                                            a equipe ainda não tem informações suficientes para responder. Identificar essas dúvidas 
+                                            ajuda a direcionar as atividades de pesquisa e aprendizado futuro.
+                                        </p>
+                                        <p class="content-text">
+                                            A Matriz CSD é uma ferramenta dinâmica que deve ser atualizada regularmente à medida que 
+                                            novas informações são descobertas. Suposições podem se tornar certezas quando validadas, 
+                                            e dúvidas podem ser resolvidas através de pesquisas adicionais. Essa abordagem estruturada 
+                                            ajuda as equipes a gerenciar a incerteza, tomar decisões informadas e priorizar suas 
+                                            atividades de aprendizado.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Introdução ao Scrum</h3>
+                                    <div class="concept-card">
+                                        <h4>Framework Ágil para Gerenciamento de Projetos</h4>
+                                        <p class="content-text">
+                                            Scrum é um framework ágil para gerenciamento de projetos complexos, especialmente aqueles 
+                                            que envolvem desenvolvimento de produtos. Criado por Ken Schwaber e Jeff Sutherland, Scrum 
+                                            não é uma metodologia prescritiva, mas sim um framework que define regras, papéis, eventos 
+                                            e artefatos para ajudar as equipes a gerenciar o trabalho de forma eficaz. O nome Scrum 
+                                            foi inspirado no rugby, onde a equipe se junta em uma formação específica (scrum) para 
+                                            avançar com a bola coletivamente.
+                                        </p>
+                                        <p class="content-text">
+                                            O Scrum se baseia em três pilares fundamentais: transparência, inspeção e adaptação. A 
+                                            transparência significa que todos os aspectos do processo devem ser visíveis para todos 
+                                            os envolvidos. A inspeção envolve verificar regularmente o progresso em direção aos objetivos 
+                                            e identificar desvios. A adaptação é o ajuste do processo assim que um desvio é identificado. 
+                                            Esses três pilares criam um ciclo contínuo de melhoria que permite às equipes responder 
+                                            rapidamente a mudanças e entregarem valor de forma incremental.
+                                        </p>
+                                        <p class="content-text">
+                                            No Scrum, o trabalho é realizado em iterações fixas chamadas Sprints, que geralmente duram 
+                                            de uma a quatro semanas. Cada Sprint resulta em um incremento potencialmente entregável 
+                                            do produto. O framework define três papéis principais: Product Owner, responsável por 
+                                            maximizar o valor do produto; Scrum Master, que garante que o Scrum seja entendido e 
+                                            executado corretamente; e o Time de Desenvolvimento, que realiza o trabalho de criar o 
+                                            incremento do produto.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Componentes do Escopo no Scrum</h3>
+                                    <div class="concept-card">
+                                        <h4>Definição Clara do Produto</h4>
+                                        <p class="content-text">
+                                            No Scrum, o escopo do produto é definido e gerenciado através de vários componentes que 
+                                            ajudam a garantir clareza e alinhamento entre todas as partes interessadas. Esses componentes 
+                                            incluem a Finalidade do produto, a Descrição do produto, a Justificativa, os Objetivos, as 
+                                            Entregas e os Riscos. Cada um desses elementos desempenha um papel importante na definição 
+                                            do que será construído e por quê.
+                                        </p>
+                                        <p class="content-text">
+                                            A Finalidade do produto descreve o propósito maior e a visão estratégica do produto. É a 
+                                            razão pela qual o produto está sendo criado e o impacto que se espera que ele tenha. 
+                                            A Descrição do produto fornece uma visão geral do que é o produto, suas características 
+                                            principais e seu público-alvo. A Justificativa explica por que o projeto está sendo realizado 
+                                            agora, qual problema ele resolve ou qual oportunidade ele aproveita. Os Objetivos são metas 
+                                            específicas e mensuráveis que o produto deve atingir. As Entregas são os resultados tangíveis 
+                                            que serão produzidos ao longo do projeto. Finalmente, os Riscos identificam os eventos 
+                                            incertos que podem impactar o projeto e precisam ser monitorados e gerenciados.
+                                        </p>
+                                    </div>
+                                    <div class="feature-list">
+                                        <div class="feature-item">
+                                            <h5>Finalidade</h5>
+                                            <p>Propósito maior do produto. Define a visão estratégica e o impacto esperado do produto no mercado ou para os usuários.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Descrição do Produto</h5>
+                                            <p>Visão geral do produto ou serviço. Inclui características principais, funcionalidades e público-alvo.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Justificativa</h5>
+                                            <p>Motivo pelo qual o projeto está sendo realizado. Explica o problema a ser resolvido ou a oportunidade a ser aproveitada.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Objetivos</h5>
+                                            <p>Metas específicas e mensuráveis. Devem ser SMART (Específicos, Mensuráveis, Alcançáveis, Relevantes e Temporais).</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Entregas</h5>
+                                            <p>Resultados tangíveis do projeto. Incluem produtos, serviços, documentação e outros artefatos criados durante o projeto.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Riscos</h5>
+                                            <p>Eventos incertos que podem impactar o projeto. Identificação preliminar de riscos que precisam ser monitorados e gerenciados.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="startActivity(2)" class="bg-purple-500 hover:bg-purple-600 text-white px-4 py-2 rounded-lg transition">
+                                <i class="fas fa-tasks mr-2" aria-hidden="true"></i> Iniciar Atividade
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Etapa 3 -->
+                    <div class="relative flex items-start">
+                        <div class="absolute left-8 w-6 h-6 bg-pink-500 rounded-full border-4 border-white z-10 transform -translate-x-1/2" aria-hidden="true"></div>
+                        <div class="ml-16 bg-white rounded-xl shadow-md p-6 w-full">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-bold text-pink-600">Etapa 3: Escopo e Stakeholders</h3>
+                                <span class="bg-pink-100 text-pink-800 px-3 py-1 rounded-full text-sm font-medium">50 min</span>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <button onclick="toggleContent(3)" aria-expanded="false" aria-controls="content-3" class="text-pink-500 hover:text-pink-700 font-medium flex items-center">
+                                    <i class="fas fa-book-open mr-2" aria-hidden="true"></i> Ver Conteúdo
+                                </button>
+                                
+                                <div id="content-3" class="hidden mt-4 p-4 bg-pink-50 rounded-lg">
+                                    <h3 class="section-title">Justificativa e Finalidade do Projeto</h3>
+                                    <div class="concept-card">
+                                        <h4>Importância da Justificativa</h4>
+                                        <p class="content-text">
+                                            A justificativa de um projeto é um componente fundamental que explica os motivos pelos quais 
+                                            ele deve ser realizado. Ela aborda a relevância, a necessidade e os benefícios esperados, 
+                                            servindo como base para a tomada de decisão sobre a execução do projeto. Uma justificativa 
+                                            bem elaborada deve ser clara, convincente e baseada em dados e fatos, demonstrando que o 
+                                            projeto é a melhor solução para um problema identificado ou a melhor forma de aproveitar 
+                                            uma oportunidade.
+                                        </p>
+                                        <p class="content-text">
+                                            A justificativa deve responder a perguntas-chave como: Qual é o problema ou necessidade que 
+                                            o projeto busca resolver? Por que este projeto é importante neste momento? Quais são os 
+                                            benefícios esperados? Qual o impacto que o projeto terá? Como o projeto se alinha com os 
+                                            objetivos estratégicos da organização? Responder a essas perguntas de forma convincente 
+                                            ajuda a obter o apoio e os recursos necessários para a execução do projeto.
+                                        </p>
+                                        <p class="content-text">
+                                            Além disso, a justificativa serve como referência ao longo do projeto, ajudando a manter 
+                                            a equipe focada nos objetivos originais e a tomar decisões alinhadas com o propósito do 
+                                            projeto. Em momentos de dúvida ou quando surgem mudanças, a justificativa pode ser 
+                                            consultada para avaliar se as novas direções ainda estão de acordo com os motivos 
+                                            originais do projeto.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Objetivos do Projeto (SMART)</h3>
+                                    <div class="concept-card">
+                                        <h4>Método SMART para Definição de Objetivos</h4>
+                                        <p class="content-text">
+                                            Os objetivos de um projeto devem ser definidos de forma clara e precisa para que possam ser 
+                                            compreendidos por todos os envolvidos e para que o progresso possa ser medido de forma 
+                                            objetiva. O método SMART é uma abordagem amplamente utilizada para definir objetivos 
+                                            eficazes, garantindo que eles sejam Específicos, Mensuráveis, Alcançáveis, Relevantes e 
+                                            Temporais.
+                                        </p>
+                                        <p class="content-text">
+                                            Objetivos Específicos (Specific) são claros e bem definidos, evitando ambiguidades. Em vez 
+                                            de "melhorar o site", um objetivo específico seria "reduzir o tempo de carregamento das 
+                                            páginas do site em 30%". Objetivos Mensuráveis (Measurable) incluem critérios quantitativos 
+                                            que permitem avaliar se o objetivo foi alcançado. Objetivos Alcançáveis (Achievable) são 
+                                            realistas e possíveis de serem atingidos com os recursos disponíveis. Objetivos Relevantes 
+                                            (Relevant) estão alinhados com o propósito do projeto e com os objetivos estratégicos da 
+                                            organização. Finalmente, objetivos Temporais (Time-bound) têm um prazo definido para sua 
+                                            conclusão, criando um senso de urgência e permitindo o planejamento adequado.
+                                        </p>
+                                        <p class="content-text">
+                                            Ao definir objetivos SMART, as equipes garantem que todos tenham uma compreensão clara do 
+                                            que precisa ser alcançado, como o sucesso será medido, e quando os resultados devem ser 
+                                            entregues. Isso facilita o planejamento, a execução e o controle do projeto, além de 
+                                            aumentar as chances de sucesso.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Descrição do Produto ou Serviço</h3>
+                                    <div class="concept-card">
+                                        <h4>Detalhamento do Resultado Esperado</h4>
+                                        <p class="content-text">
+                                            A descrição do produto ou serviço é um componente essencial do escopo do projeto, pois define 
+                                            claramente o que será entregue ao final do projeto. Esta descrição deve ser detalhada o 
+                                            suficiente para que todas as partes interessadas tenham uma compreensão comum do resultado 
+                                            esperado, evitando mal-entendidos e expectativas irreais.
+                                        </p>
+                                        <p class="content-text">
+                                            Uma boa descrição do produto deve incluir funcionalidades, benefícios para o usuário e 
+                                            proposta de valor. As funcionalidades são as características técnicas do produto, o que ele 
+                                            faz ou como funciona. Os benefícios são os resultados positivos que o usuário obterá ao usar 
+                                            o produto, como economia de tempo, redução de custos ou melhoria na qualidade de vida. A 
+                                            proposta de valor é a combinação única de funcionalidades e benefícios que torna o produto 
+                                            atraente para os usuários e o diferencia de alternativas existentes.
+                                        </p>
+                                        <p class="content-text">
+                                            É importante distinguir entre funcionalidades e benefícios, pois os usuários geralmente 
+                                            estão mais interessados nos benefícios do que nas funcionalidades técnicas. Por exemplo, 
+                                            uma funcionalidade pode ser "sincronização automática com a nuvem", enquanto o benefício 
+                                            correspondente é "acesso aos seus arquivos de qualquer dispositivo, a qualquer momento". 
+                                            Ao comunicar ambos os aspectos, a descrição do produto se torna mais completa e atraente 
+                                            para diferentes públicos, desde desenvolvedores até usuários finais.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Mapeamento de Stakeholders</h3>
+                                    <div class="concept-card">
+                                        <h4>Quem são os Stakeholders?</h4>
+                                        <p class="content-text">
+                                            Stakeholders são indivíduos, grupos ou organizações que podem afetar ou ser afetados pelo 
+                                            projeto. Eles têm um interesse no resultado do projeto e podem influenciar seu sucesso 
+                                            ou fracasso. Identificar e gerenciar os stakeholders é uma atividade crítica no gerenciamento 
+                                            de projetos, pois ajuda a garantir que suas necessidades e expectativas sejam consideradas 
+                                            e que seu apoio seja obtido.
+                                        </p>
+                                        <p class="content-text">
+                                            Os stakeholders podem ser classificados em diferentes categorias. Stakeholders internos são 
+ aqueles que fazem parte da organização que está realizando o projeto, como equipe do projeto, 
+                                            gerentes e outros funcionários. Stakeholders externos estão fora da organização, como clientes, 
+                                            fornecedores, órgãos reguladores e a comunidade em geral. Alguns stakeholders têm influência 
+                                            direta sobre o projeto, como patrocinadores e clientes, enquanto outros têm influência 
+                                            indireta, como usuários finais e a mídia.
+                                        </p>
+                                        <p class="content-text">
+                                            Identificar os stakeholders no início do projeto é essencial para entender suas 
+                                            necessidades, expectativas e preocupações. Isso permite desenvolver estratégias de 
+                                            comunicação e engajamento adequadas para cada grupo, aumentando as chances de sucesso 
+                                            do projeto. Além disso, o envolvimento dos stakeholders pode trazer insights valiosos 
+                                            e ajudar a identificar riscos e oportunidades que podem não ser óbvios para a equipe do 
+                                            projeto.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Matriz de Stakeholders</h3>
+                                    <div class="concept-card">
+                                        <h4>Classificação por Poder e Interesse</h4>
+                                        <p class="content-text">
+                                            A Matriz de Stakeholders é uma ferramenta de análise que ajuda a classificar os stakeholders 
+                                            com base em seu nível de poder (ou influência) sobre o projeto e seu nível de interesse 
+                                            (ou preocupação) com os resultados do projeto. Essa classificação permite desenvolver 
+                                            estratégias de engajamento adequadas para cada grupo de stakeholders, otimizando os 
+                                            recursos e esforços da equipe do projeto.
+                                        </p>
+                                        <p class="content-text">
+                                            A matriz divide os stakeholders em quatro quadrantes principais. No quadrante "Alto Poder / 
+                                            Alto Interesse" estão os stakeholders que têm grande influência sobre o projeto e estão 
+                                            altamente interessados em seus resultados. Esses stakeholders precisam ser gerenciados de 
+                                            perto, com comunicação frequente e envolvimento ativo nas decisões importantes. No quadrante 
+                                            "Alto Poder / Baixo Interesse" estão os stakeholders que têm grande influência, mas não 
+                                            estão muito interessados nos detalhes do projeto. Com eles, é importante mantê-los 
+                                            satisfeitos, informando-os sobre o progresso geral sem sobrecarregá-los com detalhes.
+                                        </p>
+                                        <p class="content-text">
+                                            No quadrante "Baixo Poder / Alto Interesse" estão os stakeholders que têm pouca influência, 
+                                            mas estão muito interessados no projeto. Eles devem ser mantidos informados e consultados 
+                                            regularmente, pois podem fornecer feedback valioso e se tornar defensores do projeto. 
+                                            Finalmente, no quadrante "Baixo Poder / Baixo Interesse" estão os stakeholders que têm 
+                                            pouca influência e pouco interesse no projeto. Com eles, o esforço deve ser mínimo, 
+                                            apenas monitorando para garantir que não se tornem um problema no futuro.
+                                        </p>
+                                        <p class="content-text">
+                                            É importante notar que a posição dos stakeholders na matriz pode mudar ao longo do projeto. 
+                                            Por exemplo, um stakeholder que inicialmente tinha baixo interesse pode se tornar mais 
+                                            interessado à medida que o projeto avança e seus impactos se tornam mais evidentes. 
+                                            Portanto, a matriz deve ser revisada e atualizada regularmente durante todo o ciclo de 
+                                            vida do projeto.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Retrospectiva</h3>
+                                    <div class="concept-card">
+                                        <h4>Avaliação Contínua do Projeto</h4>
+                                        <p class="content-text">
+                                            A retrospectiva é uma prática fundamental em metodologias ágeis como Scrum, mas seu valor 
+                                            se estende a qualquer tipo de projeto. Trata-se de uma reunião regular onde a equipe 
+                                            inspeciona o que aconteceu em um determinado período (geralmente um Sprint no Scrum) e 
+                                            cria um plano de melhorias para o próximo período. O objetivo principal é promover a 
+                                            melhoria contínua do processo, da equipe e do produto.
+                                        </p>
+                                        <p class="content-text">
+                                            Durante a retrospectiva, a equipe discute três aspectos principais: o que funcionou bem 
+                                            durante o período, o que não funcionou bem, e o que poderia ser melhorado. Essa discussão 
+                                            deve ser conduzida em um ambiente seguro e sem julgamentos, onde todos se sintam à vontade 
+                                            para compartilhar suas opiniões e experiências honestamente. O facilitador da retrospectiva 
+                                            (geralmente o Scrum Master no Scrum) tem a responsabilidade de garantir que a conversa 
+                                            seja produtiva e que todos tenham a oportunidade de participar.
+                                        </p>
+                                        <p class="content-text">
+                                            Os resultados da retrospectiva devem ser traduzidos em ações concretas de melhoria. A equipe 
+                                            deve priorizar as melhorias mais importantes e definir um plano claro para implementá-las 
+                                            no próximo período. Essas ações devem ser específicas, atribuídas a responsáveis e com 
+                                            prazos definidos. Na retrospectiva seguinte, a equipe deve verificar se as ações de 
+                                            melhoria foram implementadas e se tiveram o efeito esperado.
+                                        </p>
+                                        <p class="content-text">
+                                            A retrospectiva é uma das práticas mais poderosas para a melhoria contínua em projetos. 
+                                            Ela permite que as equipes aprendam com sua experiência, identifiquem problemas 
+                                            sistêmicos e experimentem novas abordagens. Quando realizada de forma consistente e 
+                                            eficaz, a retrospectiva pode levar a aumentos significativos na produtividade, na 
+                                            qualidade e na satisfação da equipe.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="startActivity(3)" class="bg-pink-500 hover:bg-pink-600 text-white px-4 py-2 rounded-lg transition">
+                                <i class="fas fa-tasks mr-2" aria-hidden="true"></i> Iniciar Atividade
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Etapa 4 -->
+                    <div class="relative flex items-start">
+                        <div class="absolute left-8 w-6 h-6 bg-yellow-500 rounded-full border-4 border-white z-10 transform -translate-x-1/2" aria-hidden="true"></div>
+                        <div class="ml-16 bg-white rounded-xl shadow-md p-6 w-full">
+                            <div class="flex justify-between items-center mb-4">
+                                <h3 class="text-xl font-bold text-yellow-600">Etapa 4: Requisitos, Riscos e Cronograma</h3>
+                                <span class="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full text-sm font-medium">50 min</span>
+                            </div>
+                            
+                            <div class="mb-6">
+                                <button onclick="toggleContent(4)" aria-expanded="false" aria-controls="content-4" class="text-yellow-500 hover:text-yellow-700 font-medium flex items-center">
+                                    <i class="fas fa-book-open mr-2" aria-hidden="true"></i> Ver Conteúdo
+                                </button>
+                                
+                                <div id="content-4" class="hidden mt-4 p-4 bg-yellow-50 rounded-lg">
+                                    <h3 class="section-title">Identificação e Coleta de Requisitos</h3>
+                                    <div class="concept-card">
+                                        <h4>Análise de Requisitos</h4>
+                                        <p class="content-text">
+                                            A análise de requisitos é o processo de identificar, documentar e gerenciar as necessidades 
+                                            dos stakeholders em relação a um produto ou sistema. É uma das atividades mais críticas no 
+                                            gerenciamento de projetos, pois estabelece a base para todo o trabalho subsequente. 
+                                            Requisitos mal definidos ou incompletos são uma das principais causas de falha em projetos, 
+                                            levando a retrabalho, atrasos, estouros de orçamento e produtos que não atendem às 
+                                            expectativas dos usuários.
+                                        </p>
+                                        <p class="content-text">
+                                            O processo de análise de requisitos começa com a identificação dos stakeholders e a 
+                                            compreensão de suas necessidades e expectativas. Isso envolve técnicas como entrevistas, 
+                                            questionários, observação, workshops e análise de documentos. Os requisitos coletados 
+                                            devem ser documentados de forma clara e precisa, utilizando linguagem que seja compreensível 
+                                            tanto para os stakeholders de negócio quanto para a equipe técnica.
+                                        </p>
+                                        <p class="content-text">
+                                            Após a coleta inicial, os requisitos devem ser analisados, priorizados e validados. Isso 
+                                            envolve verificar se os requisitos são completos, consistentes, não ambíguos e viáveis. 
+                                            Os requisitos conflitantes devem ser resolvidos através de negociação com os stakeholders. 
+                                            Finalmente, os requisitos devem ser validados para garantir que eles realmente atendem 
+                                            às necessidades identificadas e que são compreendidos corretamente por todas as partes 
+                                            interessadas.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Técnicas de Coleta de Dados</h3>
+                                    <div class="concept-card">
+                                        <h4>Métodos para Obter Informações</h4>
+                                        <p class="content-text">
+                                            A coleta de requisitos é uma atividade complexa que requer o uso de diversas técnicas para 
+                                            obter informações completas e precisas dos stakeholders. Cada técnica tem suas vantagens 
+                                            e desvantagens, e a escolha da técnica adequada depende do contexto do projeto, do tipo 
+                                            de informação necessária e das características dos stakeholders.
+                                        </p>
+                                        <p class="content-text">
+                                            Entrevistas são uma das técnicas mais comuns e eficazes para coletar requisitos. Elas 
+                                            permitem uma conversa direta e aprofundada com os stakeholders, possibilitando a exploração 
+                                            de tópicos em detalhe e o esclarecimento de dúvidas. As entrevistas podem ser estruturadas, 
+                                            com um roteiro pré-definido, ou não estruturadas, permitindo uma conversa mais livre e 
+                                            exploratória.
+                                        </p>
+                                        <p class="content-text">
+                                            Questionários são úteis quando é necessário coletar informações de um grande número de 
+                                            stakeholders. Eles permitem a coleta padronizada de dados, facilitando a análise posterior. 
+                                            No entanto, questionários não permitem o aprofundamento e o esclarecimento de dúvidas que 
+                                            as entrevistas proporcionam.
+                                        </p>
+                                        <p class="content-text">
+                                            A observação direta dos usuários em seu ambiente de trabalho é uma técnica poderosa para 
+                                            identificar necessidades que os próprios usuários podem não conseguir expressar verbalmente. 
+                                            A observação permite entender o contexto em que o produto será usado, as dificuldades 
+                                            enfrentadas pelos usuários e as oportunidades de melhoria.
+                                        </p>
+                                        <p class="content-text">
+                                            Workshops e sessões de brainstorming são técnicas colaborativas que envolvem múltiplos 
+                                            stakeholders em discussões estruturadas. Eles são particularmente úteis para gerar ideias, 
+                                            resolver conflitos e alcançar consensos sobre requisitos complexos ou controversos.
+                                        </p>
+                                    </div>
+                                    <div class="feature-list">
+                                        <div class="feature-item">
+                                            <h5>Entrevistas</h5>
+                                            <p>Conversas diretas com stakeholders. Permitem aprofundamento e esclarecimento de dúvidas. Podem ser individuais ou em grupo.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Questionários</h5>
+                                            <p>Coleta de dados estruturados. Úteis para grandes grupos. Permitem análise quantitativa, mas limitam aprofundamento.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Observação</h5>
+                                            <p>Acompanhamento do ambiente do usuário. Identifica necessidades não expressas. Fornece contexto real de uso.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Workshops</h5>
+                                            <p>Sessões colaborativas de brainstorming. Envolvem múltiplos stakeholders. Úteis para gerar ideias e resolver conflitos.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Análise de Documentos</h5>
+                                            <p>Revisão de materiais existentes. Inclui manuais, relatórios, especificações. Identifica requisitos implícitos.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Prototipagem</h5>
+                                            <p>Criação de modelos simplificados. Permite testar conceitos e obter feedback rápido. Facilita a validação de requisitos.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Tipos de Requisitos</h3>
+                                    <div class="concept-card">
+                                        <h4>Classificação dos Requisitos</h4>
+                                        <p class="content-text">
+                                            Os requisitos podem ser classificados em diferentes categorias, dependendo de sua natureza e 
+                                            foco. Compreender esses diferentes tipos de requisitos é essencial para garantir que todas 
+                                            as necessidades dos stakeholders sejam identificadas e atendidas de forma adequada.
+                                        </p>
+                                        <p class="content-text">
+                                            Requisitos Funcionais descrevem o que o sistema deve fazer, ou seja, as funcionalidades 
+                                            e comportamentos do sistema. Eles especificam as ações que o sistema deve realizar em 
+                                            resposta a determinadas entradas ou condições. Exemplos incluem "o sistema deve permitir 
+                                            que os usuários façam login usando nome de usuário e senha" ou "o sistema deve gerar 
+                                            relatórios mensais de vendas".
+                                        </p>
+                                        <p class="content-text">
+                                            Requisitos Não-funcionais descrevem como o sistema deve ser, ou seja, as qualidades e 
+                                            características do sistema. Eles não se referem a funcionalidades específicas, mas sim a 
+                                            atributos como desempenho, usabilidade, confiabilidade, segurança e compatibilidade. 
+                                            Exemplos incluem "o sistema deve responder a requisições em menos de 2 segundos" ou 
+                                            "o sistema deve estar disponível 99,9% do tempo".
+                                        </p>
+                                        <p class="content-text">
+                                            Requisitos de Negócio descrevem os objetivos organizacionais que o projeto deve atender. 
+                                            Eles estão relacionados às necessidades da organização como um todo, como aumentar a 
+                                            participação de mercado, reduzir custos operacionais ou melhorar a satisfação do cliente. 
+                                            Esses requisitos ajudam a justificar o projeto e a alinhar seus resultados com os 
+                                            objetivos estratégicos da organização.
+                                        </p>
+                                        <p class="content-text">
+                                            Requisitos de Usuário descrevem as necessidades e expectativas dos usuários finais do 
+                                            sistema. Eles são expressos na linguagem dos usuários e focam nos benefícios que eles 
+                                            esperam obter do sistema. Exemplos incluem "quero poder encontrar produtos facilmente" 
+                                            ou "preciso que o sistema me lembre dos meus compromissos". Esses requisitos são 
+                                            importantes para garantir que o sistema seja útil e fácil de usar.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Organização do Product Backlog</h3>
+                                    <div class="concept-card">
+                                        <h4>Priorização com Matriz MoSCoW</h4>
+                                        <p class="content-text">
+                                            O Product Backlog é uma lista ordenada de tudo que pode ser necessário no produto, sendo 
+                                            a fonte única de requisitos para qualquer mudança a ser feita no produto. No Scrum, 
+                                            o Product Owner é responsável por manter o Product Backlog, que inclui requisitos 
+                                            funcionais, não funcionais, correções de bugs e atividades técnicas. A priorização dos 
+                                            itens do backlog é essencial para garantir que a equipe esteja sempre trabalhando nas 
+                                            funcionalidades mais valiosas para o produto.
+                                        </p>
+                                        <p class="content-text">
+                                            A Matriz MoSCoW é uma técnica de priorização amplamente utilizada para classificar os 
+                                            requisitos em quatro categorias: Must have (devem ter), Should have (deveriam ter), 
+                                            Could have (poderiam ter) e Won't have (não terão nesta versão). Essa técnica ajuda a 
+                                            focar nos requisitos essenciais e a tomar decisões difíceis sobre o que incluir ou 
+                                            excluir quando há restrições de tempo ou recursos.
+                                        </p>
+                                        <p class="content-text">
+                                            Os requisitos Must have são aqueles que são essenciais para o sucesso do produto. Sem 
+                                            eles, o produto não atenderia às necessidades básicas dos usuários ou não seria 
+                                            viável. Esses requisitos devem ser incluídos na versão atual do produto, não importa o 
+                                            que aconteça. Eles representam o valor mínimo que o produto deve entregar.
+                                        </p>
+                                        <p class="content-text">
+                                            Os requisitos Should have são importantes, mas não essenciais. Eles adicionam valor 
+                                            significativo ao produto, mas sua ausência não impediria o lançamento do produto. Se 
+                                            houver tempo e recursos disponíveis após implementar todos os requisitos Must have, os 
+                                            requisitos Should have devem ser incluídos.
+                                        </p>
+                                        <p class="content-text">
+                                            Os requisitos Could have são desejáveis, mas não necessários. Eles representam 
+                                            funcionalidades que seriam boas de ter, mas que não agregam tanto valor quanto os 
+                                            requisitos Should have. Esses requisitos podem ser incluídos se houver tempo e recursos 
+                                            sobrando, mas geralmente são adiados para versões futuras.
+                                        </p>
+                                        <p class="content-text">
+                                            Os requisitos Won't have são aqueles que foram explicitamente excluídos da versão atual 
+                                            do produto. Isso não significa que eles nunca serão implementados, apenas que não 
+                                            serão incluídos nesta versão. Identificar esses requisitos ajuda a gerenciar as 
+                                            expectativas dos stakeholders e a focar nos requisitos mais importantes.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Definição das Entregas e Estimativas</h3>
+                                    <div class="concept-card">
+                                        <h4>Planejamento das Entregas</h4>
+                                        <p class="content-text">
+                                            As entregas de um projeto são os resultados tangíveis ou intangíveis que são produzidos 
+                                            e entregues ao longo do ciclo de vida do projeto. Elas representam o progresso do 
+                                            projeto e são usadas para medir seu sucesso. Definir claramente as entregas é 
+                                            essencial para o planejamento, execução e controle do projeto.
+                                        </p>
+                                        <p class="content-text">
+                                            As entregas devem ser claras, específicas e mensuráveis. Cada entrega deve ter critérios 
+                                            de aceitação bem definidos, que estabelecem as condições que devem ser satisfeitas 
+                                            para que a entrega seja considerada completa e aceita pelos stakeholders. Esses critérios 
+                                            ajudam a evitar mal-entendidos e a garantir que as expectativas estejam alinhadas.
+                                        </p>
+                                        <p class="content-text">
+                                            Além disso, as entregas devem estar alinhadas com os requisitos priorizados do projeto. 
+                                            Isso garante que os recursos sejam alocados para as funcionalidades mais importantes 
+                                            e que o projeto entregue valor de forma incremental. As entregas também devem ser 
+                                            planejadas de forma a criar um fluxo de trabalho contínuo, evitando gargalos e 
+                                            garantindo que a equipe possa trabalhar de forma produtiva.
+                                        </p>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Técnicas de Estimativa</h3>
+                                    <div class="concept-card">
+                                        <h4>Previsão de Esforço e Duração</h4>
+                                        <p class="content-text">
+                                            A estimativa é o processo de prever o esforço, tempo e recursos necessários para completar 
+                                            as atividades de um projeto. Estimativas precisas são essenciais para o planejamento 
+                                            eficaz, a alocação de recursos e a gestão das expectativas dos stakeholders. No entanto, 
+                                            a estimativa é uma das atividades mais desafiadoras no gerenciamento de projetos, 
+                                            especialmente em projetos complexos ou inovadores.
+                                        </p>
+                                        <p class="content-text">
+                                            Existem várias técnicas de estimativa, cada uma com suas vantagens e limitações. A escolha 
+                                            da técnica adequada depende do nível de detalhe disponível, da complexidade do projeto 
+                                            e da experiência da equipe. É comum usar múltiplas técnicas e comparar os resultados 
+                                            para obter estimativas mais confiáveis.
+                                        </p>
+                                        <p class="content-text">
+                                            A estimativa análoga é baseada em projetos anteriores similares. É uma técnica rápida e 
+                                            de baixo custo, mas sua precisão depende da similaridade entre os projetos. A estimativa 
+                                            paramétrica usa modelos matemáticos e dados históricos para calcular estimativas. Ela 
+                                            pode ser mais precisa que a estimativa análoga, mas requer dados históricos confiáveis.
+                                        </p>
+                                        <p class="content-text">
+                                            A estimativa de três pontos (PERT) considera três cenários: otimista, mais provável e 
+                                            pessimista. Essa técnica reconhece a incerteza inerente às estimativas e produz uma 
+                                            estimativa ponderada que leva em conta os riscos. A estimativa bottom-up decompõe o 
+                                            trabalho em componentes menores e estima cada um individualmente, depois agrega as 
+                                            estimativas para obter o total. É uma técnica precisa, mas consome mais tempo.
+                                        </p>
+                                    </div>
+                                    <div class="feature-list">
+                                        <div class="feature-item">
+                                            <h5>Estimativa Análoga</h5>
+                                            <p>Baseada em projetos anteriores similares. Rápida e de baixo custo. Precisão depende da similaridade entre os projetos.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Estimativa Paramétrica</h5>
+                                            <p>Usa dados históricos e parâmetros. Modelos matemáticos para calcular estimativas. Requer dados históricos confiáveis.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Estimativa de Três Pontos (PERT)</h5>
+                                            <p>Considera cenários otimista, mais provável e pessimista. Reconhece a incerteza. Produz estimativa ponderada.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Estimativa Bottom-Up</h5>
+                                            <p>Detalha o trabalho em componentes menores. Estima cada item individualmente. Precisa, mas consome mais tempo.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Planning Poker</h5>
+                                            <p>Técnica de consenso da equipe. Usa cartas para estimar. Promove discussão e alinhamento. Comum em metodologias ágeis.</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <h5>Tamanho da Camiseta</h5>
+                                            <p>Estimativa relativa em categorias. Usa tamanhos como P, M, G. Simples e intuitiva. Útil para estimativas rápidas.</p>
+                                        </div>
+                                    </div>
+                                    
+                                    <h3 class="section-title">Gestão de Riscos</h3>
+                                    <div class="concept-card">
+                                        <h4>Identificação e Análise de Riscos</h4>
+                                        <p class="content-text">
+                                            Riscos são eventos incertos que, se ocorrerem, podem afetar positivamente ou 
+                                            negativamente os objetivos do projeto. A gestão de riscos é o processo de identificar, 
+                                            analisar e responder aos riscos do projeto, com o objetivo de maximizar as oportunidades 
+                                            e minimizar as ameaças. É uma atividade contínua que deve ser realizada durante todo o 
+                                            ciclo de vida do projeto.
+                                        </p>
+                                        <p class="content-text">
+                                            O processo de gestão de riscos começa com a identificação dos riscos potenciais. Isso 
+                                            pode ser feito através de brainstorming, análise de documentos, entrevistas com 
+                                            especialistas e outras técnicas. É importante envolver toda a equipe e os stakeholders 
+                                            nessa etapa para garantir que todos os riscos relevantes sejam identificados.
+                                        </p>
+                                        <p class="content-text">
+                                            Após a identificação, os riscos devem ser analisados para avaliar sua probabilidade de 
+                                            ocorrência e seu impacto nos objetivos do projeto. Isso permite priorizar os riscos e 
+                                            focar nos mais significativos. A análise pode ser qualitativa, usando escalas como alta, 
+                                            média e baixa, ou quantitativa, usando técnicas como análise de valor monetário esperado.
+                                        </p>
+                                        <p class="content-text">
+                                            Com base na análise, são desenvolvidas estratégias de resposta aos riscos. Para riscos 
+                                            negativos (ameaças), as estratégias incluem evitar, mitigar, transferir ou aceitar o 
+                                            risco. Para riscos positivos (oportunidades), as estratégias incluem explorar, 
+                                            compartilhar, aprimorar ou aceitar a oportunidade. Cada estratégia deve ter um plano 
+                                            de implementação claro e responsáveis definidos.
+                                        </p>
+                                        <p class="content-text">
+                                            Finalmente, os riscos devem ser monitorados continuamente para identificar novos riscos, 
+                                            reavaliar os riscos existentes e garantir que os planos de resposta estejam sendo 
+                                            implementados eficazmente. A gestão de riscos é um processo dinâmico que requer 
+                                            atenção constante e adaptação às mudanças no ambiente do projeto.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <button onclick="startActivity(4)" class="bg-yellow-500 hover:bg-yellow-600 text-white px-4 py-2 rounded-lg transition">
+                                <i class="fas fa-tasks mr-2" aria-hidden="true"></i> Iniciar Atividade
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Modal de Conteúdo -->
+        <div id="content-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4" role="dialog" aria-labelledby="modal-title" aria-modal="true">
+            <div class="bg-white rounded-xl shadow-xl max-w-4xl w-full max-h-[90vh] overflow-hidden">
+                <div class="flex justify-between items-center p-6 border-b">
+                    <h3 id="modal-title" class="text-xl font-bold text-gray-800">Conteúdo da Etapa</h3>
+                    <button onclick="closeContentModal()" class="text-gray-500 hover:text-gray-700" aria-label="Fechar modal">
+                        <i class="fas fa-times text-xl" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div id="modal-content" class="content-modal p-6">
+                    <!-- Conteúdo será inserido aqui -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- Formulário de Identificação -->
+        <div id="student-form" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4" role="dialog" aria-labelledby="form-title" aria-modal="true">
+            <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+                <h3 id="form-title" class="text-xl font-bold text-gray-800 mb-4">Identificação do Aluno</h3>
+                <form id="student-data-form" onsubmit="startActivityAfterForm(event)">
+                    <div class="mb-4">
+                        <label for="student-name" class="block text-sm font-medium text-gray-700 mb-2">
+                            Nome Completo <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="student-name" 
+                            required
+                            minlength="3"
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Digite seu nome completo"
+                            aria-describedby="name-error"
+                        >
+                        <div id="name-error" class="text-red-500 text-sm mt-1 hidden" role="alert">Por favor, digite seu nome completo</div>
+                    </div>
+                    <div class="mb-6">
+                        <label for="student-class" class="block text-sm font-medium text-gray-700 mb-2">
+                            Turma/Classe <span class="text-red-500">*</span>
+                        </label>
+                        <input 
+                            type="text" 
+                            id="student-class" 
+                            required
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            placeholder="Ex: 3º Ano A"
+                        >
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button 
+                            type="button" 
+                            onclick="closeStudentForm()"
+                            class="px-4 py-2 text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 transition"
+                        >
+                            Cancelar
+                        </button>
+                        <button 
+                            type="submit"
+                            class="px-4 py-2 text-white bg-blue-500 rounded-md hover:bg-blue-600 transition"
+                        >
+                            Começar Atividade
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Atividade -->
+        <section id="activity" class="hidden" aria-label="Atividade prática">
+            <div class="bg-white rounded-xl shadow-md p-6">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6">
+                    <h2 id="activity-title" class="text-2xl font-bold text-gray-800 mb-4 md:mb-0">Atividade Prática</h2>
+                    <div class="flex flex-wrap items-center gap-4">
+                        <button onclick="openContentModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-3 py-2 rounded-lg transition">
+                            <i class="fas fa-book mr-2" aria-hidden="true"></i> Consultar Conteúdo
+                        </button>
+                        <span id="timer" class="bg-gray-100 px-3 py-1 rounded-full text-gray-700 font-medium" aria-live="polite">
+                            <i class="fas fa-clock mr-1" aria-hidden="true"></i> 50:00
+                        </span>
+                        <button onclick="closeActivity()" class="text-gray-500 hover:text-gray-700" aria-label="Fechar atividade">
+                            <i class="fas fa-times text-xl" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div id="question-container" class="mb-6">
+                    <!-- As questões serão inseridas aqui dinamicamente -->
+                </div>
+                
+                <div class="flex justify-between">
+                    <button id="prev-btn" onclick="prevQuestion()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-4 py-2 rounded-lg transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        <i class="fas fa-arrow-left mr-2" aria-hidden="true"></i> Anterior
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-lg transition">
+                        Próxima <i class="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+                    </button>
+                </div>
+                
+                <div id="activity-complete" class="hidden mt-8 text-center">
+                    <div class="bg-green-50 border border-green-200 rounded-lg p-6">
+                        <i class="fas fa-check-circle text-green-500 text-4xl mb-4" aria-hidden="true"></i>
+                        <h3 class="text-xl font-bold text-green-700 mb-2">Atividade Concluída!</h3>
+                        <p class="text-green-600 mb-4">Você respondeu todas as questões. Gere um PDF com suas respostas para revisão posterior.</p>
+                        <button onclick="generatePDF()" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg font-medium transition">
+                            <i class="fas fa-file-pdf mr-2" aria-hidden="true"></i> Gerar PDF com Respostas
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    
+    <footer class="bg-gray-800 text-white py-6 mt-12">
+        <div class="container text-center">
+            <p>Plataforma de Estudo - Projeto Multidisciplinar</p>
+            <p class="text-gray-400 mt-2">Revisão para Avaliação</p>
+        </div>
+    </footer>
+    
+    <!-- Bibliotecas carregadas no final para melhor performance -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
+    
+    <script>
+        // Dados das atividades - EXPANDIDO PARA 10 QUESTÕES (5 DISSERTATIVAS E 5 OBJETIVAS)
+        const activities = {
+            1: {
+                title: "Fundamentos de Projetos",
+                questions: [
+                    {
+                        id: 1,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Defina o que é um projeto segundo o PMBOK e explique detalhadamente suas principais características, incluindo temporariedade, unicidade e objetivos claros."
+                    },
+                    {
+                        id: 2,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Descreva os seis pilares de trabalho em projetos multidisciplinares e explique como cada um contribui para o sucesso de projetos que envolvem múltiplas áreas do conhecimento."
+                    },
+                    {
+                        id: 3,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Explique as cinco fases do ciclo de vida de um projeto (Iniciação, Planejamento, Execução, Monitoramento e Controle, Encerramento) e detalhe as atividades principais e os deliverables de cada fase."
+                    },
+                    {
+                        id: 4,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Discuta a importância do processo criativo em projetos multidisciplinares e descreva as etapas de geração de ideias, brainstorming e categorização no contexto de resolução de problemas complexos."
+                    },
+                    {
+                        id: 5,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Analise como a elaboração progressiva e a gestão de incertezas e riscos impactam o planejamento e execução de projetos, especialmente em ambientes dinâmicos e complexos."
+                    },
+                    {
+                        id: 6,
+                        type: "objective",
+                        level: "easy",
+                        question: "Qual característica NÃO é típica de um projeto segundo o PMBOK?",
+                        options: [
+                            "a) Temporariedade",
+                            "b) Unicidade",
+                            "c) Continuidade",
+                            "d) Objetivos claros"
+                        ]
+                    },
+                    {
+                        id: 7,
+                        type: "objective",
+                        level: "easy",
+                        question: "O que é brainstorming no processo criativo?",
+                        options: [
+                            "a) Uma técnica de análise de riscos",
+                            "b) Uma técnica para gerar muitas ideias em pouco tempo",
+                            "c) Um método de estimativa de custos",
+                            "d) Uma ferramenta de controle de qualidade"
+                        ]
+                    },
+                    {
+                        id: 8,
+                        type: "objective",
+                        level: "medium",
+                        question: "Qual fase do ciclo de vida do projeto envolve a criação do Termo de Abertura de Projeto (TAP)?",
+                        options: [
+                            "a) Planejamento",
+                            "b) Execução",
+                            "c) Iniciação",
+                            "d) Encerramento"
+                        ]
+                    },
+                    {
+                        id: 9,
+                        type: "objective",
+                        level: "medium",
+                        question: "Em projetos multidisciplinares, qual pilar se refere à troca de conhecimentos e experiências entre os membros da equipe?",
+                        options: [
+                            "a) Competências Técnicas Especializadas",
+                            "b) Inovação e Pensamento Criativo",
+                            "c) Aprendizagem Colaborativa",
+                            "d) Integração Multidisciplinar"
+                        ]
+                    },
+                    {
+                        id: 10,
+                        type: "objective",
+                        level: "hard",
+                        question: "Qual técnica de estimativa considera três cenários: otimista, mais provável e pessimista?",
+                        options: [
+                            "a) Estimativa Análoga",
+                            "b) Estimativa Paramétrica",
+                            "c) Estimativa de Três Pontos (PERT)",
+                            "d) Estimativa Bottom-Up"
+                        ]
+                    }
+                ]
+            },
+            2: {
+                title: "Metodologias Ágeis e Design Thinking",
+                questions: [
+                    {
+                        id: 1,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Explique o que é Design Thinking, seus princípios fundamentais e por que essa abordagem é particularmente eficaz para resolver problemas complexos e mal definidos."
+                    },
+                    {
+                        id: 2,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Descreva detalhadamente as cinco fases do Design Thinking (Empatia, Definição, Ideação, Prototipagem e Teste) e explique o objetivo de cada uma, incluindo técnicas comuns utilizadas em cada fase."
+                    },
+                    {
+                        id: 3,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Discuta o Mapa de Empatia como ferramenta para compreensão do usuário. Explique seus seis componentes e como ele pode ser utilizado para desenvolver soluções centradas no usuário."
+                    },
+                    {
+                        id: 4,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Analise a Matriz CSD (Certezas, Suposições e Dúvidas) e explique como ela ajuda as equipes a gerenciar a incerteza em projetos, especialmente nas fases iniciais."
+                    },
+                    {
+                        id: 5,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Explique o framework Scrum, seus três pilares (transparência, inspeção e adaptação), papéis principais (Product Owner, Scrum Master e Time de Desenvolvimento) e como ele se diferencia de abordagens tradicionais de gerenciamento de projetos."
+                    },
+                    {
+                        id: 6,
+                        type: "objective",
+                        level: "easy",
+                        question: "Qual fase do Design Thinking envolve criar protótipos das soluções?",
+                        options: [
+                            "a) Empatia",
+                            "b) Definição",
+                            "c) Ideação",
+                            "d) Prototipagem"
+                        ]
+                    },
+                    {
+                        id: 7,
+                        type: "objective",
+                        level: "easy",
+                        question: "O que significa a sigla CSD na Matriz CSD?",
+                        options: [
+                            "a) Custo, Serviço, Demanda",
+                            "b) Certezas, Suposições, Dúvidas",
+                            "c) Cliente, Sistema, Desenvolvimento",
+                            "d) Controle, Segurança, Documentação"
+                        ]
+                    },
+                    {
+                        id: 8,
+                        type: "objective",
+                        level: "medium",
+                        question: "No Scrum, qual papel é responsável por maximizar o valor do produto e gerenciar o Product Backlog?",
+                        options: [
+                            "a) Scrum Master",
+                            "b) Product Owner",
+                            "c) Time de Desenvolvimento",
+                            "d) Gerente de Projetos"
+                        ]
+                    },
+                    {
+                        id: 9,
+                        type: "objective",
+                        level: "medium",
+                        question: "Qual dos seguintes NÃO é um dos três pilares do Scrum?",
+                        options: [
+                            "a) Transparência",
+                            "b) Inspeção",
+                            "c) Adaptação",
+                            "d) Eficiência"
+                        ]
+                    },
+                    {
+                        id: 10,
+                        type: "objective",
+                        level: "hard",
+                        question: "No Mapa de Empatia, qual componente representa os desafios, medos e frustrações do usuário?",
+                        options: [
+                            "a) O que ele Vê",
+                            "b) O que ele Ouve",
+                            "c) Dores",
+                            "d) Ganhos"
+                        ]
+                    }
+                ]
+            },
+            3: {
+                title: "Escopo e Stakeholders",
+                questions: [
+                    {
+                        id: 1,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Explique a importância da justificativa de um projeto e detalhe quais perguntas-chave uma boa justificativa deve responder para ser considerada completa e convincente."
+                    },
+                    {
+                        id: 2,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Descreva o método SMART para definição de objetivos, explicando detalhadamente cada componente (Específicos, Mensuráveis, Alcançáveis, Relevantes e Temporais) e como ele contribui para o sucesso do projeto."
+                    },
+                    {
+                        id: 3,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Discuta o conceito de stakeholders, suas diferentes categorias (internos e externos) e explique por que a identificação e gestão adequada dos stakeholders é crítica para o sucesso de projetos multidisciplinares."
+                    },
+                    {
+                        id: 4,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Analise a Matriz de Stakeholders (classificação por poder e interesse) e explique as estratégias de engajamento adequadas para cada um dos quatro quadrantes, incluindo exemplos práticos."
+                    },
+                    {
+                        id: 5,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Explique o conceito de retrospectiva em projetos, seus objetivos principais, como deve ser conduzida e como ela contribui para a melhoria contínua de processos, equipes e produtos."
+                    },
+                    {
+                        id: 6,
+                        type: "objective",
+                        level: "easy",
+                        question: "Qual letra do SMART significa que os objetivos devem ter um prazo definido?",
+                        options: [
+                            "a) Specific",
+                            "b) Measurable",
+                            "c) Achievable",
+                            "d) Time-bound"
+                        ]
+                    },
+                    {
+                        id: 7,
+                        type: "objective",
+                        level: "easy",
+                        question: "Na Matriz de Stakeholders, qual categoria requer gerenciamento próximo?",
+                        options: [
+                            "a) Alto poder / Alto interesse",
+                            "b) Alto poder / Baixo interesse",
+                            "c) Baixo poder / Alto interesse",
+                            "d) Baixo poder / Baixo interesse"
+                        ]
+                    },
+                    {
+                        id: 8,
+                        type: "objective",
+                        level: "medium",
+                        question: "Qual dos seguintes é um exemplo de stakeholder externo?",
+                        options: [
+                            "a) Equipe do projeto",
+                            "b) Gerente de projetos",
+                            "c) Cliente",
+                            "d) Patrocinador"
+                        ]
+                    },
+                    {
+                        id: 9,
+                        type: "objective",
+                        level: "medium",
+                        question: "Na descrição do produto, qual elemento se refere aos resultados positivos que os usuários obterão?",
+                        options: [
+                            "a) Funcionalidades",
+                            "b) Benefícios",
+                            "c) Proposta de valor",
+                            "d) Especificações técnicas"
+                        ]
+                    },
+                    {
+                        id: 10,
+                        type: "objective",
+                        level: "hard",
+                        question: "Qual prática é fundamental em metodologias ágeis para promover a melhoria contínua e envolve a discussão do que funcionou bem, do que não funcionou e do que pode ser melhorado?",
+                        options: [
+                            "a) Daily Scrum",
+                            "b) Sprint Review",
+                            "c) Retrospectiva",
+                            "d) Sprint Planning"
+                        ]
+                    }
+                ]
+            },
+            4: {
+                title: "Requisitos, Riscos e Cronograma",
+                questions: [
+                    {
+                        id: 1,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Explique o processo de análise de requisitos, sua importância para o sucesso do projeto e detalhe as etapas de identificação, documentação, análise, priorização e validação de requisitos."
+                    },
+                    {
+                        id: 2,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Descreva as principais técnicas de coleta de requisitos (entrevistas, questionários, observação, workshops) e analise as vantagens e desvantagens de cada uma, incluindo situações onde cada técnica seria mais adequada."
+                    },
+                    {
+                        id: 3,
+                        type: "dissertative",
+                        level: "medium",
+                        question: "Discuta os diferentes tipos de requisitos (funcionais, não-funcionais, de negócio e de usuário) e explique por que é importante considerar todos esses tipos no desenvolvimento de produtos e sistemas."
+                    },
+                    {
+                        id: 4,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Analise a Matriz MoSCoW para priorização de requisitos, explicando cada categoria (Must have, Should have, Could have, Won't have) e como essa técnica ajuda a tomar decisões difíceis sobre o que incluir ou excluir quando há restrições de tempo ou recursos."
+                    },
+                    {
+                        id: 5,
+                        type: "dissertative",
+                        level: "hard",
+                        question: "Explique o processo de gestão de riscos em projetos, incluindo identificação, análise qualitativa e quantitativa, planejamento de respostas e monitoramento, e discuta estratégias para lidar com riscos negativos (ameaças) e positivos (oportunidades)."
+                    },
+                    {
+                        id: 6,
+                        type: "objective",
+                        level: "easy",
+                        question: "Qual categoria da Matriz MoSCoW representa requisitos essenciais que devem ser incluídos na versão atual do produto?",
+                        options: [
+                            "a) Must have",
+                            "b) Should have",
+                            "c) Could have",
+                            "d) Won't have"
+                        ]
+                    },
+                    {
+                        id: 7,
+                        type: "objective",
+                        level: "easy",
+                        question: "Qual técnica de estimativa considera cenários otimista, mais provável e pessimista?",
+                        options: [
+                            "a) Estimativa análoga",
+                            "b) Estimativa paramétrica",
+                            "c) Estimativa de três pontos (PERT)",
+                            "d) Estimativa bottom-up"
+                        ]
+                    },
+                    {
+                        id: 8,
+                        type: "objective",
+                        level: "medium",
+                        question: "Qual tipo de requisito descreve qualidades e características do sistema, como desempenho e usabilidade?",
+                        options: [
+                            "a) Requisitos funcionais",
+                            "b) Requisitos não-funcionais",
+                            "c) Requisitos de negócio",
+                            "d) Requisitos de usuário"
+                        ]
+                    },
+                    {
+                        id: 9,
+                        type: "objective",
+                        level: "medium",
+                        question: "Qual técnica de coleta de requisitos é particularmente útil para identificar necessidades que os próprios usuários podem não conseguir expressar verbalmente?",
+                        options: [
+                            "a) Entrevistas",
+                            "b) Questionários",
+                            "c) Observação",
+                            "d) Workshops"
+                        ]
+                    },
+                    {
+                        id: 10,
+                        type: "objective",
+                        level: "hard",
+                        question: "Na gestão de riscos, qual estratégia de resposta para riscos negativos envolve eliminar a ameaça ou sua causa?",
+                        options: [
+                            "a) Mitigar",
+                            "b) Transferir",
+                            "c) Evitar",
+                            "d) Aceitar"
+                        ]
+                    }
+                ]
+            }
+        };
+        
+        // Variáveis globais
+        let currentActivity = null;
+        let currentQuestionIndex = 0;
+        let answers = {};
+        let timer = null;
+        let timeRemaining = 50 * 60; // 50 minutos em segundos
+        let currentActivityId = null;
+        let studentName = '';
+        let studentClass = '';
+        
+        // Funções de feedback visual
+        function showFeedback(message, type = 'info') {
+            const feedback = document.getElementById('feedback');
+            feedback.textContent = message;
+            feedback.className = `feedback ${type} show`;
+            
+            setTimeout(() => {
+                feedback.classList.remove('show');
+            }, 3000);
+        }
+        
+        // Funções de navegação
+        function startStudy() {
+            document.getElementById('intro').classList.add('hidden');
+            document.getElementById('timeline').classList.remove('hidden');
+            
+            // Verificar se há dados salvos no localStorage
+            try {
+                const savedData = localStorage.getItem('pmdStudyData');
+                if (savedData) {
+                    const data = JSON.parse(savedData);
+                    if (data.currentActivityId && data.answers) {
+                        const shouldResume = confirm('Você tem uma atividade em andamento. Deseja continuar de onde parou?');
+                        if (shouldResume) {
+                            currentActivityId = data.currentActivityId;
+                            answers = data.answers;
+                            studentName = data.studentName || '';
+                            studentClass = data.studentClass || '';
+                            
+                            // Preencher o formulário com os dados salvos
+                            document.getElementById('student-name').value = studentName;
+                            document.getElementById('student-class').value = studentClass;
+                            
+                            showFeedback('Dados recuperados com sucesso!', 'success');
+                        }
+                    }
+                }
+            } catch (error) {
+                console.error('Erro ao recuperar dados do localStorage:', error);
+                showFeedback('Não foi possível recuperar seus dados anteriores.', 'error');
+            }
+        }
+        
+        function toggleContent(step) {
+            const content = document.getElementById(`content-${step}`);
+            const button = event.currentTarget;
+            const isExpanded = content.classList.contains('hidden');
+            
+            content.classList.toggle('hidden');
+            button.setAttribute('aria-expanded', isExpanded);
+        }
+        
+        function startActivity(activityId) {
+            currentActivityId = activityId;
+            document.getElementById('student-form').classList.remove('hidden');
+            
+            // Focar no primeiro campo do formulário
+            setTimeout(() => {
+                document.getElementById('student-name').focus();
+            }, 100);
+        }
+        
+        function validateForm() {
+            const nameInput = document.getElementById('student-name');
+            const nameError = document.getElementById('name-error');
+            
+            let isValid = true;
+            
+            // Validar nome
+            if (nameInput.value.trim().length < 3) {
+                nameError.classList.remove('hidden');
+                isValid = false;
+            } else {
+                nameError.classList.add('hidden');
+            }
+            
+            return isValid;
+        }
+        
+        function startActivityAfterForm(event) {
+            event.preventDefault();
+            
+            if (!validateForm()) {
+                showFeedback('Por favor, corrija os erros no formulário', 'error');
+                return;
+            }
+            
+            studentName = document.getElementById('student-name').value.trim();
+            studentClass = document.getElementById('student-class').value.trim();
+            
+            currentActivity = activities[currentActivityId];
+            currentQuestionIndex = 0;
+            timeRemaining = 50 * 60;
+            
+            // Se não há respostas salvas, inicializar
+            if (Object.keys(answers).length === 0) {
+                answers = {};
+            }
+            
+            // Salvar dados no localStorage
+            saveProgress();
+            
+            document.getElementById('student-form').classList.add('hidden');
+            document.getElementById('timeline').classList.add('hidden');
+            document.getElementById('activity').classList.remove('hidden');
+            document.getElementById('activity-title').textContent = `Atividade: ${currentActivity.title}`;
+            document.getElementById('activity-complete').classList.add('hidden');
+            document.getElementById('prev-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.remove('hidden');
+            
+            displayQuestion();
+            startTimer();
+            
+            showFeedback('Atividade iniciada com sucesso!', 'success');
+        }
+        
+        function closeStudentForm() {
+            document.getElementById('student-form').classList.add('hidden');
+        }
+        
+        function closeActivity() {
+            if (confirm('Tem certeza que deseja sair da atividade? Seu progresso será salvo.')) {
+                clearInterval(timer);
+                saveProgress();
+                
+                document.getElementById('activity').classList.add('hidden');
+                document.getElementById('timeline').classList.remove('hidden');
+                
+                showFeedback('Progresso salvo com sucesso!', 'info');
+            }
+        }
+        
+        function openContentModal() {
+            const modal = document.getElementById('content-modal');
+            const modalTitle = document.getElementById('modal-title');
+            const modalContent = document.getElementById('modal-content');
+            
+            // Obter o conteúdo da etapa atual
+            const contentElement = document.getElementById(`content-${currentActivityId}`);
+            if (contentElement) {
+                const contentHTML = contentElement.innerHTML;
+                
+                modalTitle.textContent = `Conteúdo: ${currentActivity.title}`;
+                modalContent.innerHTML = contentHTML;
+                
+                modal.classList.remove('hidden');
+            }
+        }
+        
+        function closeContentModal() {
+            document.getElementById('content-modal').classList.add('hidden');
+        }
+        
+        function displayQuestion() {
+            const question = currentActivity.questions[currentQuestionIndex];
+            const container = document.getElementById('question-container');
+            
+            container.innerHTML = `
+                <div class="question-card bg-gray-50 p-6 rounded-lg border border-gray-200">
+                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-4">
+                        <span class="bg-blue-100 text-blue-800 px-3 py-1 rounded-full text-sm font-medium mb-2 sm:mb-0">
+                            Questão ${currentQuestionIndex + 1} de ${currentActivity.questions.length}
+                        </span>
+                        <span class="text-gray-500 text-sm">
+                            ${question.type === 'dissertative' ? 'Dissertativa' : 'Objetiva'} - 
+                            ${question.level === 'easy' ? 'Fácil' : question.level === 'medium' ? 'Média' : 'Difícil'}
+                        </span>
+                    </div>
+                    
+                    <h3 class="text-lg font-medium mb-4">${question.question}</h3>
+                    
+                    ${question.type === 'dissertative' ? 
+                        `<textarea 
+                            id="answer-${question.id}" 
+                            class="w-full h-32 p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500" 
+                            placeholder="Digite sua resposta aqui..."
+                        >${answers[question.id] || ''}</textarea>` :
+                        `<div class="space-y-2">
+                            ${question.options.map((option, index) => `
+                                <div class="flex items-center">
+                                    <input 
+                                        type="radio" 
+                                        id="option-${question.id}-${index}" 
+                                        name="question-${question.id}" 
+                                        value="${option}" 
+                                        ${answers[question.id] === option ? 'checked' : ''}
+                                        class="mr-2"
+                                    >
+                                    <label for="option-${question.id}-${index}" class="text-gray-700">${option}</label>
+                                </div>
+                            `).join('')}
+                        </div>`
+                    }
+                </div>
+            `;
+            
+            // Atualizar botões de navegação
+            document.getElementById('prev-btn').disabled = currentQuestionIndex === 0;
+            document.getElementById('next-btn').textContent = 
+                currentQuestionIndex === currentActivity.questions.length - 1 ? 'Finalizar' : 'Próxima';
+            
+            // Focar no campo de resposta se for dissertativa
+            if (question.type === 'dissertative') {
+                setTimeout(() => {
+                    const textarea = document.getElementById(`answer-${question.id}`);
+                    if (textarea) {
+                        textarea.focus();
+                    }
+                }, 100);
+            }
+        }
+        
+        function saveAnswer() {
+            const question = currentActivity.questions[currentQuestionIndex];
+            
+            if (question.type === 'dissertative') {
+                const textarea = document.getElementById(`answer-${question.id}`);
+                if (textarea) {
+                    answers[question.id] = textarea.value;
+                }
+            } else {
+                const selectedOption = document.querySelector(`input[name="question-${question.id}"]:checked`);
+                answers[question.id] = selectedOption ? selectedOption.value : '';
+            }
+            
+            // Salvar progresso
+            saveProgress();
+        }
+        
+        function saveProgress() {
+            try {
+                const data = {
+                    currentActivityId,
+                    answers,
+                    studentName,
+                    studentClass,
+                    timestamp: new Date().toISOString()
+                };
+                
+                localStorage.setItem('pmdStudyData', JSON.stringify(data));
+            } catch (error) {
+                console.error('Erro ao salvar progresso:', error);
+                showFeedback('Não foi possível salvar seu progresso. Verifique o espaço de armazenamento do navegador.', 'error');
+            }
+        }
+        
+        function nextQuestion() {
+            saveAnswer();
+            
+            if (currentQuestionIndex < currentActivity.questions.length - 1) {
+                currentQuestionIndex++;
+                displayQuestion();
+            } else {
+                clearInterval(timer);
+                document.getElementById('question-container').classList.add('hidden');
+                document.getElementById('activity-complete').classList.remove('hidden');
+                document.getElementById('prev-btn').classList.add('hidden');
+                document.getElementById('next-btn').classList.add('hidden');
+                
+                // Limpar dados do localStorage ao finalizar
+                try {
+                    localStorage.removeItem('pmdStudyData');
+                } catch (error) {
+                    console.error('Erro ao limpar dados do localStorage:', error);
+                }
+                
+                showFeedback('Atividade concluída com sucesso!', 'success');
+            }
+        }
+        
+        function prevQuestion() {
+            saveAnswer();
+            currentQuestionIndex--;
+            displayQuestion();
+        }
+        
+        function startTimer() {
+            timer = setInterval(() => {
+                timeRemaining--;
+                
+                const minutes = Math.floor(timeRemaining / 60);
+                const seconds = timeRemaining % 60;
+                
+                document.getElementById('timer').innerHTML = `
+                    <i class="fas fa-clock mr-1" aria-hidden="true"></i> ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}
+                `;
+                
+                if (timeRemaining <= 0) {
+                    clearInterval(timer);
+                    nextQuestion();
+                    showFeedback('Tempo esgotado! Atividade finalizada automaticamente.', 'warning');
+                }
+            }, 1000);
+        }
+        
+        async function generatePDF() {
+            try {
+                showFeedback('Gerando PDF, por favor aguarde...', 'info');
+                
+                // Verificar se a biblioteca jsPDF está carregada
+                if (typeof window.jspdf === 'undefined') {
+                    throw new Error('Biblioteca PDF não carregada. Tente novamente em alguns instantes.');
+                }
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Configurações do PDF
+                doc.setFontSize(20);
+                doc.text(`Atividade: ${currentActivity.title}`, 20, 20);
+                
+                doc.setFontSize(12);
+                doc.text(`Aluno: ${studentName}`, 20, 30);
+                doc.text(`Turma: ${studentClass}`, 20, 35);
+                doc.text(`Data: ${new Date().toLocaleDateString('pt-BR')}`, 20, 40);
+                
+                let yPosition = 50;
+                
+                // Adicionar cada pergunta e resposta
+                currentActivity.questions.forEach((question, index) => {
+                    // Verificar se há espaço suficiente para a próxima pergunta
+                    if (yPosition > 250) {
+                        doc.addPage();
+                        yPosition = 20;
+                    }
+                    
+                    // Pergunta
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(`${index + 1}. ${question.question}`, 20, yPosition);
+                    yPosition += 10;
+                    
+                    // Resposta
+                    doc.setFont('helvetica', 'normal');
+                    const answer = answers[question.id] || 'Não respondida';
+                    
+                    // Quebrar texto em linhas
+                    const lines = doc.splitTextToSize(`Resposta: ${answer}`, 170);
+                    doc.text(lines, 20, yPosition);
+                    yPosition += lines.length * 7 + 10;
+                });
+                
+                // Salvar o PDF com nome personalizado
+                const fileName = `respostas-${studentName.replace(/\s+/g, '-')}-${studentClass.replace(/\s+/g, '-')}-${currentActivity.title.replace(/\s+/g, '-').toLowerCase()}.pdf`;
+                doc.save(fileName);
+                
+                showFeedback('PDF gerado com sucesso!', 'success');
+            } catch (error) {
+                console.error('Erro ao gerar PDF:', error);
+                showFeedback('Erro ao gerar PDF: ' + error.message, 'error');
+            }
+        }
+        
+        // Fechar modal ao clicar fora
+        document.getElementById('content-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeContentModal();
+            }
+        });
+        
+        document.getElementById('student-form').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeStudentForm();
+            }
+        });
+        
+        // Adicionar validação em tempo real no formulário
+        document.getElementById('student-name').addEventListener('input', function() {
+            if (this.value.trim().length >= 3) {
+                document.getElementById('name-error').classList.add('hidden');
+            }
+        });
+        
+        // Salvar automaticamente a cada 30 segundos durante a atividade
+        setInterval(() => {
+            if (currentActivityId) {
+                saveAnswer();
+                saveProgress();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
